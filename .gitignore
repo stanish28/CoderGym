@@ -205,3 +205,10 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# MLtasks submission artifacts
+output_task_*
+data/
+__pycache__/
+**/__pycache__/
+*.pyc

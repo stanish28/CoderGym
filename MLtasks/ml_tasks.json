@@ -839,6 +839,62 @@
             "requirements": {
                 "validation": "AUC/AP reported with deterministic sampling."
             }
+        },
+        {
+            "series": "Neural Networks (MLP)",
+            "level": 5,
+            "id": "task_fashion_mnist",
+            "algorithm": "Fashion-MNIST Classification (MLP)",
+            "description": "Dataset variation task: train the baseline MLP classifier on Fashion-MNIST instead of MNIST.",
+            "interface_protocol": "pytorch_task_v1",
+            "requirements": {
+                "data": "Use torchvision.datasets.FashionMNIST with train/validation split.",
+                "implementation": "MLP with flattened input and hidden layers 128 -> 64 using ReLU.",
+                "optimizer": "Use Adam or SGD.",
+                "validation": "Print final validation accuracy and assert accuracy > 0.70."
+            }
+        },
+        {
+            "series": "Neural Networks (MLP)",
+            "level": 6,
+            "id": "task_mnist_adamw",
+            "algorithm": "MNIST Classification (MLP + AdamW)",
+            "description": "Optimizer variation task: train the baseline MNIST MLP while explicitly using torch.optim.AdamW.",
+            "interface_protocol": "pytorch_task_v1",
+            "requirements": {
+                "data": "Use torchvision.datasets.MNIST with train/validation split.",
+                "implementation": "MLP with flattened input and hidden layers 128 -> 64 using ReLU.",
+                "optimizer": "Must explicitly use torch.optim.AdamW.",
+                "validation": "Print final validation accuracy and assert accuracy > 0.85."
+            }
+        },
+        {
+            "series": "Neural Networks (MLP)",
+            "level": 7,
+            "id": "task_mnist_dropout",
+            "algorithm": "MNIST Classification (MLP + Dropout)",
+            "description": "Regularization variation task: train the baseline MNIST MLP with nn.Dropout(0.5) between hidden layers.",
+            "interface_protocol": "pytorch_task_v1",
+            "requirements": {
+                "data": "Use torchvision.datasets.MNIST with train/validation split.",
+                "implementation": "MLP with hidden layers 128 -> 64, ReLU activations, and nn.Dropout(0.5).",
+                "optimizer": "Use Adam or SGD.",
+                "validation": "Print final validation accuracy and assert accuracy > 0.83."
+            }
+        },
+        {
+            "series": "Convolutional Neural Networks",
+            "level": 5,
+            "id": "task_mnist_cnn",
+            "algorithm": "MNIST Classification (CNN)",
+            "description": "Architecture variation task: replace the MLP with a CNN using two Conv-ReLU-MaxPool blocks for MNIST classification.",
+            "interface_protocol": "pytorch_task_v1",
+            "requirements": {
+                "data": "Use torchvision.datasets.MNIST with train/validation split.",
+                "implementation": "Conv2d -> ReLU -> MaxPool, Conv2d -> ReLU -> MaxPool, flatten, linear layers.",
+                "optimizer": "Use Adam or SGD.",
+                "validation": "Print final validation accuracy and assert accuracy > 0.90."
+            }
         }
     ]
 }
