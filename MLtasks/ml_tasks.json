@@ -839,6 +839,40 @@
             "requirements": {
                 "validation": "AUC/AP reported with deterministic sampling."
             }
+        },
+        {
+            "series": "BigQuery BigFrames",
+            "level": 1,
+            "id": "bqbf_lvl1_text_embeddings_mlp",
+            "algorithm": "BigFrames TextEmbeddingGenerator + MLP Classifier",
+            "description": "Load IMDB review text from BigQuery using bigframes.pandas, generate 768-dim dense embeddings via BigQuery TextEmbeddingGenerator (text-embedding-004) inside BigQuery, pull result to local memory, then train a PyTorch MLP classifier (512→256→128→2) on the embedding vectors. Includes graceful offline fallback with synthetic embeddings so the full pipeline is self-verifiable without GCP credentials.",
+            "interface_protocol": "pytorch_task_v1",
+            "requirements": {
+                "data": "bigquery-public-data.imdb.reviews loaded via bpd.read_gbq(); offline: synthetic 768-dim embeddings.",
+                "bigframes_path": "bpd.read_gbq(sql) → TextEmbeddingGenerator.predict() → .to_pandas() → PyTorch tensors.",
+                "model": "EmbeddingMLP: Linear(768,512)+BN+ReLU+Dropout → Linear(512,256)+BN+ReLU+Dropout → Linear(256,128)+BN+ReLU+Dropout → Linear(128,2).",
+                "optimizer": "Adam with weight_decay=1e-4; CosineAnnealingLR scheduler.",
+                "evaluation": "evaluate() returns accuracy, macro_precision, macro_recall, macro_f1, per_class_f1 on validation split.",
+                "main_block": "Trains 30 epochs; prints train/val accuracy and F1; asserts accuracy > 0.70 and macro_f1 > 0.65 on validation; saves model.pt + results.json.",
+                "validation": "accuracy > 0.70 and macro_f1 > 0.65 on validation split."
+            }
+        },
+        {
+            "series": "BigQuery BigFrames",
+            "level": 2,
+            "id": "bqbf_lvl2_gemini_news_classifier",
+            "algorithm": "BigFrames GeminiTextGenerator + Transformer Encoder Classifier",
+            "description": "Load BBC news articles from BigQuery using bigframes.pandas, use GeminiTextGenerator (gemini-2.0-flash-001) for zero-shot topic feature extraction (returns a 5-dim probability vector per article), combine with local feature-hash vectors to form a hybrid 261-dim input, then train a PyTorch Transformer Encoder (2 layers, 4 heads, d_model=128) for 5-class news categorisation. Includes graceful offline fallback. Goes beyond the embedding task by using generative LLM features fused with sparse hash features inside a Transformer architecture.",
+            "interface_protocol": "pytorch_task_v1",
+            "requirements": {
+                "data": "bigquery-public-data.bbc_news.fulltext loaded via bpd.read_gbq(); offline: synthetic hybrid features.",
+                "bigframes_path": "bpd.read_gbq(sql) → df['prompt'] column → GeminiTextGenerator.predict() → _parse_gemini_json() → np.hstack([hash_features, llm_features]).",
+                "model": "NewsTransformerClassifier: input projected to d_model=128, 2× TransformerEncoderLayer (nhead=4, dim_ff=256), CLS token → LayerNorm → Linear(128,5).",
+                "optimizer": "AdamW with OneCycleLR scheduler; gradient clipping norm=1.0.",
+                "evaluation": "evaluate() returns accuracy, macro_f1, per_class_f1, confusion_matrix on validation split.",
+                "main_block": "Trains 40 epochs; prints per-class F1 table; asserts accuracy > 0.65 and macro_f1 > 0.60; saves model.pt + results.json.",
+                "validation": "accuracy > 0.65 and macro_f1 > 0.60 on validation split."
+            }
         }
     ]
 }
